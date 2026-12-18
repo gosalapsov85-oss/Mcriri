@@ -23,7 +23,7 @@ export async function checkOwner(client: SupabaseClient): Promise<OwnerCheck> {
     return {
       owner: true,
       source: "is_admin",
-      warning: "В базе нет функции site_is_owner(): работают старые правила. Примените 007 и 009 из supabase/migrations.",
+      warning: "В базе нет функции site_is_owner(): работают старые правила. Примените supabase/fix_live_access.sql.",
     };
   }
   if (!isMissingFunction(secondary.error)) return { owner: false, source: "is_admin" };
@@ -33,6 +33,6 @@ export async function checkOwner(client: SupabaseClient): Promise<OwnerCheck> {
   return {
     owner: true,
     source: "legacy",
-    warning: "База не обновлена: нет ни site_is_owner(), ни is_admin(). Доступ открыт вошедшему аккаунту. Примените 007 и 009 и отключите регистрацию в Supabase.",
+    warning: "База не обновлена: нет ни site_is_owner(), ни is_admin(). Доступ открыт вошедшему аккаунту. Примените supabase/fix_live_access.sql и отключите регистрацию в Supabase.",
   };
 }
