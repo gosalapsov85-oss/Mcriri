@@ -1,10 +1,12 @@
 "use client";
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 
 export const groupNames = {intro:'Знакомство',portfolio:'Работы',sketches:'Эскизы',reviews:'Отзывы',estimate:'Прайс',intake:'Анкета'} as const;
 export type GroupId = keyof typeof groupNames;
-export type VisualContent = { groups: GroupId[]; texts: Record<string,string>; workOrder: string[] };
-export const defaultVisual = (): VisualContent => ({groups:Object.keys(groupNames) as GroupId[],texts:{},workOrder:[]});
+export const themes = {none:'Нет',autumn:'Осень',winter:'Зима'} as const;
+export type Theme = keyof typeof themes;
+export type VisualContent = { groups: GroupId[]; texts: Record<string,string>; workOrder: string[]; theme: Theme };
+export const defaultVisual = (): VisualContent => ({groups:Object.keys(groupNames) as GroupId[],texts:{},workOrder:[],theme:'none'});
 export function normalizeVisual(raw: unknown): VisualContent {
  const value=(raw && typeof raw==='object' && !Array.isArray(raw) ? raw : {}) as Record<string,unknown>;
  const initial=defaultVisual();
@@ -13,7 +15,8 @@ export function normalizeVisual(raw: unknown): VisualContent {
  const texts:Record<string,string>={};
  if(value.texts && typeof value.texts==='object' && !Array.isArray(value.texts)) for(const [key,text] of Object.entries(value.texts)) if(/^[a-zA-Z0-9_]{1,60}$/.test(key) && typeof text==='string' && text.trim() && text.length<=1000) texts[key]=text;
  const workOrder=Array.isArray(value.workOrder) ? [...new Set(value.workOrder.filter((id):id is string=>typeof id==='string' && id.length<=80))] : [];
- return {groups,texts,workOrder};
+ const theme:Theme = typeof value.theme==='string' && Object.hasOwn(themes,value.theme) ? value.theme as Theme : 'none';
+ return {groups,texts,workOrder,theme};
 }
 type ContextValue = { editing:boolean; visual:VisualContent; setText:(key:string,value:string)=>void };
 const Context=createContext<ContextValue>({editing:false,visual:defaultVisual(),setText:()=>{}});
@@ -22,4 +25,23 @@ export function InlineText({name,children}:{name:string;children:string}){
  const {editing,visual,setText}=useContext(Context);const text=visual.texts[name] || children;
  if(!editing)return <>{text}</>;
  return <span className="visual-inline" contentEditable suppressContentEditableWarning role="textbox" aria-label={`Изменить: ${children}`} data-placeholder={children} onClick={e=>e.preventDefault()} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}} onBlur={e=>{const next=(e.currentTarget.textContent || '').replace(/\s+/g,' ').trim().slice(0,1000);setText(name,next);e.currentTarget.textContent=next || children}}>{text}</span>;
+}
+
+type Particle = { x:number; delay:number; duration:number; size:number; drift:number; spin:number };
+// Fixed pseudo-random values keep server and client markup identical.
+const particles = (count:number, seed:number, sizes:number[]):Particle[] => Array.from({length:count},(_,i)=>({
+ x:(i*seed*37+13)%100,
+ delay:-((i*seed)%24),
+ duration:10+(i*7)%12,
+ size:sizes[i%3],
+ drift:((i%7)-3)*38,
+ spin:((i*53)%360),
+}));
+const LEAVES=particles(18,29,[13,17,21]);
+const FLAKES=particles(44,17,[3,4,5]);
+
+export function ThemeBackdrop({theme}:{theme:Theme}){
+ if(theme==='none')return null;
+ const list=theme==='autumn'?LEAVES:FLAKES;
+ return <div className={`theme-layer theme-${theme}`} aria-hidden="true">{list.map((p,i)=><i key={i} className={theme==='autumn'?'theme-leaf':'theme-flake'} style={{'--x':`${p.x}%`,'--delay':`${p.delay}s`,'--time':`${p.duration}s`,'--size':`${p.size}px`,'--drift':`${p.drift}px`,'--spin':`${p.spin}deg`} as CSSProperties}/>)}</div>;
 }
