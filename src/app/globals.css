@@ -84,10 +84,10 @@
 /* Owner-only visual editor on the public page. */
 .visual-pencil{border:1px solid #10ffa0;background:transparent;color:#10ffa0;border-radius:6px;width:34px;height:30px;font-size:17px;line-height:1;cursor:pointer;margin-right:8px}
 .visual-pencil[aria-pressed="true"]{background:#10ffa0;color:#07110c}
-.visual-toolbar{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:14px;max-width:min(92vw,760px);padding:12px 14px;background:#0b1410f2;border:1px solid #10ffa0aa;border-radius:12px;backdrop-filter:blur(8px);color:#e4efe7;font-size:10px;letter-spacing:.04em}
+.visual-toolbar{flex-wrap:wrap;position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:14px;max-width:min(92vw,760px);padding:12px 14px;background:#0b1410f2;border:1px solid #10ffa0aa;border-radius:12px;backdrop-filter:blur(8px);color:#e4efe7;font-size:10px;letter-spacing:.04em}
 .visual-toolbar>div{display:grid;gap:3px}.visual-toolbar strong{font-size:10px;color:#10ffa0}.visual-toolbar span{font-size:10px;color:#9eaaa0;font-weight:400;letter-spacing:0}
 .visual-toolbar button{border:1px solid #10ffa0;background:transparent;color:#10ffa0;border-radius:7px;padding:8px 12px;font:900 10px/1 inherit;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
-.visual-toolbar button:last-of-type{background:#10ffa0;color:#07110c}
+.visual-toolbar>button:last-of-type{background:#10ffa0;color:#07110c}
 .visual-toolbar button:disabled{opacity:.5;cursor:progress}.visual-toolbar small{flex-basis:100%;color:#9eaaa0;font-size:10px}
 .visual-editing{outline:1px dashed #10ffa066;outline-offset:12px}
 .visual-group{position:relative}
@@ -111,3 +111,16 @@
 @keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.ticker-group{justify-content:center;min-width:auto;flex-wrap:wrap;white-space:normal;text-align:center}}
 .owner-warning{position:relative;z-index:6;margin:0;padding:10px 5%;background:#3a2318;color:#ffd7b0;border-bottom:1px solid #ff9b5955;font-size:11px;line-height:1.6}
+/* Seasonal backdrops: pure CSS particles, no images, disabled for reduced motion. */
+.theme-layer{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.theme-autumn{background-image:linear-gradient(160deg,#ff7a1826,#0000 48%),linear-gradient(20deg,#ffb34712,#0000 62%)}
+.theme-winter{background-image:linear-gradient(160deg,#7fd4ff24,#0000 48%),linear-gradient(20deg,#bfe9ff10,#0000 62%)}
+.theme-layer i{position:absolute;top:-12vh;left:var(--x);display:block;will-change:transform}
+.theme-leaf{width:var(--size);height:calc(var(--size)*.78);background:linear-gradient(135deg,#ffb14a,#c2571a);border-radius:0 100% 0 100%;opacity:.75;box-shadow:0 0 10px #ff8a2b33;animation:leaf-fall var(--time) linear var(--delay) infinite}
+.theme-flake{width:var(--size);height:var(--size);border-radius:50%;background:#eaf7ff;opacity:.8;box-shadow:0 0 6px #cfefffaa;animation:flake-fall var(--time) linear var(--delay) infinite}
+@keyframes leaf-fall{0%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(var(--drift),55vh,0) rotate(calc(var(--spin)*.5))}100%{transform:translate3d(calc(var(--drift)*-.6),120vh,0) rotate(var(--spin))}}
+@keyframes flake-fall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),58vh,0)}100%{transform:translate3d(calc(var(--drift)*.4),120vh,0)}}
+@media(prefers-reduced-motion:reduce){.theme-layer i{animation:none;opacity:0}}
+.visual-themes{display:flex;gap:6px;flex-wrap:wrap}
+.visual-toolbar .visual-themes button{font-size:9px;padding:8px 10px}
+.visual-toolbar .visual-themes button.active{background:#10ffa0;color:#07110c}
