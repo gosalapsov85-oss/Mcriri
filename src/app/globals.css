@@ -63,3 +63,17 @@
 @media(max-width:700px){.reviews-grid{grid-template-columns:1fr}}
 .chat-account-note{padding:10px 16px;color:#d5ded6;background:#364233;font-size:10px;line-height:1.5}
 .google-soon{display:inline-flex;align-items:center;gap:12px;border:1px solid #57665a;border-radius:10px;background:#202922;color:#e0e8e1;padding:14px 17px;font-size:10px;font-weight:900;letter-spacing:.06em;cursor:not-allowed;opacity:.7}.google-soon>span:last-child{margin-left:10px;color:#10ffa0;font-size:9px}.google-mark{font:bold 18px Arial,sans-serif;color:#f0f4f0}.google-note{font-size:11px;line-height:1.6;color:#9eaaa0}
+/* Entrance choreography: the vinyl keeps its own independent rotation. */
+@keyframes header-arrive{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hero-arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hero-record-arrive{from{opacity:0;transform:translateX(-50%) translateY(38px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.header{animation:header-arrive .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-meta{animation:hero-arrive .75s .12s cubic-bezier(.2,.7,.2,1) both}
+.hero-center>.eyebrow{animation:hero-arrive .7s .18s cubic-bezier(.2,.7,.2,1) both}
+.hero-center h1{animation:hero-arrive .85s .26s cubic-bezier(.2,.7,.2,1) both}
+.hero-sub{animation:hero-arrive .75s .38s cubic-bezier(.2,.7,.2,1) both}
+.hero-copy{animation:hero-arrive .75s .48s cubic-bezier(.2,.7,.2,1) both}
+.hero-buttons{animation:hero-arrive .75s .57s cubic-bezier(.2,.7,.2,1) both}
+.hero-bottom,.vertical-label{animation:hero-arrive .8s .72s cubic-bezier(.2,.7,.2,1) both}
+.hero-vinyl{animation:hero-record-arrive 1.15s .38s cubic-bezier(.16,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.header,.hero-meta,.hero-center>.eyebrow,.hero-center h1,.hero-sub,.hero-copy,.hero-buttons,.hero-bottom,.vertical-label{animation:none}.hero-vinyl{animation:none;transform:translateX(-50%)}}
