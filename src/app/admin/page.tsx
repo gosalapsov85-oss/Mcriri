@@ -8,6 +8,7 @@ import type { IntakeForm, PortfolioItem } from "@/lib/types";
 import Vinyl from "@/components/Vinyl";
 import { AdminChat } from "@/components/Chat";
 import PushSettings from "@/components/PushSettings";
+import { checkOwner } from "@/lib/owner";
 import { fetchPortfolio } from "@/lib/portfolio";
 
 const tabs = ['Работы','Цены','Винил','Эскизы','Сообщения','Анкеты','Настройки'] as const;
@@ -31,7 +32,7 @@ export default function Admin(){
  const [banner,setBanner]=useState(DEFAULT_BANNER), [rpm,setRpm]=useState(DEFAULT_RPM), [prices,setPrices]=useState<Prices>(DEFAULT_PRICES);
  async function load(){if(!supabase)return;const [p,l,s]=await Promise.all([fetchPortfolio(),supabase.from('intake_forms').select('*').order('created_at',{ascending:false}),supabase.from('site_settings').select('*').eq('id',1).single()]);if(p.data)setItems(p.data);if(l.data)setLeads(l.data);if(s.data){if(typeof s.data.intro_image_url==='string' && s.data.intro_image_url)setIntroImage(s.data.intro_image_url);if(typeof s.data.banner_text==='string')setBanner(s.data.banner_text);if(s.data.rpm != null && Number.isFinite(Number(s.data.rpm)))setRpm(Number(s.data.rpm));setPrices(normalizePrices(s.data.prices));}const error=p.error||l.error||s.error;if(error)setMessage(`Не удалось загрузить данные: ${error.message}`)}
  useEffect(()=>{if(!supabase){setChecked(true);return}const client=supabase;client.auth.getSession().then(({data})=>{setSession(!!data.session);setChecked(true)});const {data}=client.auth.onAuthStateChange((_e,s)=>setSession(!!s));return()=>data.subscription.unsubscribe()},[]);
- useEffect(()=>{if(!session){setOwner(null);return}let active=true;setOwner(null);supabase?.rpc('site_is_owner').then(({data,error})=>{if(!active)return;const allowed=!error&&data===true;setOwner(allowed);if(allowed)void load();else if(error)setMessage(`Проверка доступа: ${error.message}`)});return()=>{active=false}},[session]);
+ useEffect(()=>{if(!session||!supabase){setOwner(null);return}let active=true;setOwner(null);const client=supabase;checkOwner(client).then(result=>{if(!active)return;setOwner(result.owner);if(result.owner){setMessage(result.warning||'');void load()}else setMessage('Этот аккаунт не входит в список владельцев.')}).catch(()=>{if(active)setMessage('Не удалось проверить доступ. Проверьте подключение.')});return()=>{active=false}},[session]);
  async function login(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;const d=new FormData(e.currentTarget);const {error}=await supabase.auth.signInWithPassword({email:String(d.get('email')),password:String(d.get('password'))});setMessage(error?error.message:'')}
  async function updateSetting(field:'prices'|'rpm'|'banner_text',value:Prices|number|string){if(!supabase)return;setMessage('Сохраняем…');const {data,error}=await supabase.from('site_settings').update({[field]:value}).eq('id',1).select('id').maybeSingle();setMessage(error?`Не удалось сохранить: ${error.message}`:!data?'Настройки не сохранены: запись с id = 1 не найдена или нет прав.':'Сохранено ✓')}
  async function uploadIntro(e:React.FormEvent<HTMLFormElement>){
