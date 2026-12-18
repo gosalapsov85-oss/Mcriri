@@ -24,3 +24,4 @@
 .vinyl-empty{top:14%;left:50%;width:14%;display:grid;place-items:center;border:1px solid #ffffff38;border-radius:15%;background:linear-gradient(145deg,#222927,#080b0a);box-shadow:0 8px 20px #0009;color:#10ffa0;text-shadow:0 0 12px #10ffa099;font-size:clamp(17px,3vw,32px)}
 .vinyl-slot-admin{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.vinyl-photo-spin{animation:none}}
+.vinyl-photo-empty{display:grid;place-items:center;background:linear-gradient(145deg,#222927,#080b0a);color:#10ffa0;text-shadow:0 0 12px #10ffa099;font-size:clamp(17px,3vw,32px)}
