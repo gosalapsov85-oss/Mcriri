@@ -13,7 +13,10 @@ export const TELEGRAM_BOOKING = "https://t.me/ramenobaka";
 export const TELEGRAM_CHANNEL = "https://t.me/mc_riri_yo_wtf";
 export const LOCATION = "Москва";
 export const ADMIN_PATH = "/admin";
+// SEO-домен и адрес возврата после входа настраиваются отдельно.
 export const SITE_URL = "https://mcriri.ru";
+// Пока сайт работает на Vercel. Позже можно заменить через NEXT_PUBLIC_AUTH_REDIRECT_URL.
+export const AUTH_REDIRECT_URL = process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL || "https://mcriri.vercel.app/";
 export const DEFAULT_RPM = 0.9;
 export const RPM_MIN = 0.25;
 export const RPM_MAX = 2.5;
