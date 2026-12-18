@@ -81,3 +81,24 @@
 .scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1)}
 .scroll-reveal.scroll-reveal-visible{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.scroll-reveal,.scroll-reveal.scroll-reveal-visible{opacity:1;transform:none;transition:none}}
+/* Owner-only visual editor on the public page. */
+.visual-pencil{border:1px solid #10ffa0;background:transparent;color:#10ffa0;border-radius:6px;width:34px;height:30px;font-size:17px;line-height:1;cursor:pointer;margin-right:8px}
+.visual-pencil[aria-pressed="true"]{background:#10ffa0;color:#07110c}
+.visual-toolbar{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:14px;max-width:min(92vw,760px);padding:12px 14px;background:#0b1410f2;border:1px solid #10ffa0aa;border-radius:12px;backdrop-filter:blur(8px);color:#e4efe7;font-size:10px;letter-spacing:.04em}
+.visual-toolbar>div{display:grid;gap:3px}.visual-toolbar strong{font-size:10px;color:#10ffa0}.visual-toolbar span{font-size:10px;color:#9eaaa0;font-weight:400;letter-spacing:0}
+.visual-toolbar button{border:1px solid #10ffa0;background:transparent;color:#10ffa0;border-radius:7px;padding:8px 12px;font:900 10px/1 inherit;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.visual-toolbar button:last-of-type{background:#10ffa0;color:#07110c}
+.visual-toolbar button:disabled{opacity:.5;cursor:progress}.visual-toolbar small{flex-basis:100%;color:#9eaaa0;font-size:10px}
+.visual-editing{outline:1px dashed #10ffa066;outline-offset:12px}
+.visual-group{position:relative}
+.visual-group.editing{border:1px dashed #10ffa055;border-radius:10px;padding-top:34px}
+.visual-group-controls{position:absolute;top:4px;left:10px;right:10px;display:flex;align-items:center;gap:6px;z-index:30;color:#10ffa0;font-size:9px;letter-spacing:.08em}
+.visual-group-controls span{margin-right:auto;font-weight:900;opacity:.8}
+.visual-group-controls button,.visual-work-controls button{border:1px solid #10ffa088;background:#0b1410;color:#10ffa0;border-radius:5px;width:26px;height:24px;cursor:pointer;font-size:12px;line-height:1}
+.visual-group-controls button:disabled,.visual-work-controls button:disabled{opacity:.35;cursor:default}
+.visual-group-controls button[draggable]{cursor:grab}
+.visual-work-controls{position:absolute;top:8px;right:8px;z-index:20;display:flex;gap:5px}
+.visual-inline{display:inline;cursor:text;border-radius:4px;box-shadow:0 0 0 1px #10ffa066;background:#10ffa00f;padding:0 3px;outline:none;min-width:1ch}
+.visual-inline:focus{box-shadow:0 0 0 2px #10ffa0;background:#10ffa01f}
+.visual-inline:empty::before{content:attr(data-placeholder);opacity:.45}
+.visual-editing-area{cursor:text}
