@@ -19,7 +19,6 @@ export const RPM_MIN = 0.25;
 export const RPM_MAX = 2.5;
 export const DEFAULT_BANNER =
   "WALK-IN СЕГОДНЯ ✦ ЗАПИСЬ ОТКРЫТА ✦ ЦЕНЫ ВЫРОСЛИ С 1 ЯНВАРЯ ✦ @ramenobaka";
-export const DEFAULT_STICKERS = ["67", "ДИНАСТИЯ", "ПРОРВЁМСЯ ✦"];
 export const DEFAULT_PRICES = {
   tattoo: { s: 6000, m: 12000, l: 22000, xl: 40000 },
   piercing: { tongue: 3500, septum: 3000, nostril: 2500, helix: 2000, eyebrow: 2500, ear: 2000, lobes: 2000, tragus: 3000, industrial: 4000 },
