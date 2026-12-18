@@ -27,21 +27,23 @@ export function InlineText({name,children}:{name:string;children:string}){
  return <span className="visual-inline" contentEditable suppressContentEditableWarning role="textbox" aria-label={`Изменить: ${children}`} data-placeholder={children} onClick={e=>e.preventDefault()} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}} onBlur={e=>{const next=(e.currentTarget.textContent || '').replace(/\s+/g,' ').trim().slice(0,1000);setText(name,next);e.currentTarget.textContent=next || children}}>{text}</span>;
 }
 
-type Particle = { x:number; delay:number; duration:number; size:number; drift:number; spin:number };
+type Particle = { x:number; y:number; delay:number; duration:number; size:number; drift:number; spin:number };
 // Fixed pseudo-random values keep server and client markup identical.
-const particles = (count:number, seed:number, sizes:number[]):Particle[] => Array.from({length:count},(_,i)=>({
+const particles = (count:number, seed:number, sizes:number[], perColumn:number):Particle[] => Array.from({length:count},(_,i)=>({
  x:(i*seed*37+13)%100,
+ // Spread the particles over the whole document, not just the first screen.
+ y:Math.round((Math.floor(i/perColumn)*100)/(count/perColumn) + (i%perColumn)*(100/perColumn)/perColumn),
  delay:-((i*seed)%24),
- duration:10+(i*7)%12,
+ duration:11+(i*7)%13,
  size:sizes[i%3],
- drift:((i%7)-3)*38,
+ drift:((i%7)-3)*30,
  spin:((i*53)%360),
 }));
-const LEAVES=particles(18,29,[13,17,21]);
-const FLAKES=particles(44,17,[3,4,5]);
+const LEAVES=particles(72,29,[13,17,21],12);
+const FLAKES=particles(120,17,[3,4,5],20);
 
 export function ThemeBackdrop({theme}:{theme:Theme}){
  if(theme==='none')return null;
  const list=theme==='autumn'?LEAVES:FLAKES;
- return <div className={`theme-layer theme-${theme}`} aria-hidden="true">{list.map((p,i)=><i key={i} className={theme==='autumn'?'theme-leaf':'theme-flake'} style={{'--x':`${p.x}%`,'--delay':`${p.delay}s`,'--time':`${p.duration}s`,'--size':`${p.size}px`,'--drift':`${p.drift}px`,'--spin':`${p.spin}deg`} as CSSProperties}/>)}</div>;
+ return <div className={`theme-layer theme-${theme}`} aria-hidden="true">{list.map((p,i)=><i key={i} className={theme==='autumn'?'theme-leaf':'theme-flake'} style={{'--x':`${p.x}%`,'--y':`${p.y}%`,'--delay':`${p.delay}s`,'--time':`${p.duration}s`,'--size':`${p.size}px`,'--drift':`${p.drift}px`,'--spin':`${p.spin}deg`} as CSSProperties}/>)}</div>;
 }
