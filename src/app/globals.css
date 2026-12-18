@@ -136,3 +136,10 @@ main{position:relative}
 .footer-bottom{left:var(--page-inline);right:var(--page-inline)}
 .owner-warning{padding:10px var(--page-inline)}
 @media(max-width:700px){:root{--page-inline:5%}}
+
+/* Header stays centred no matter whether owner controls are present. */
+.header nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.admin-slot{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:92px}
+.admin-slot:empty{min-width:92px}
+@media(max-width:800px){.header nav{position:static;transform:none}.admin-slot{min-width:0}}
+.owner-warning{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;max-width:min(92vw,720px);padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px #0009}
