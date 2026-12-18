@@ -5,6 +5,8 @@ export interface PortfolioItem {
   title: string;
   category: PortfolioCategory;
   featured: boolean;
+  on_vinyl?: boolean;
+  in_portfolio?: boolean;
   created_at?: string;
 }
 export interface RingItem {
