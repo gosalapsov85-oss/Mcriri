@@ -3,8 +3,8 @@
 //  1) Supabase Dashboard → Project Settings → API
 //  2) Copy URL + anon public key → paste below → Save → Done
 // ═══════════════════════════════════════════════════════════════════
-export const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
-export const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+export const SUPABASE_URL = "https://fixijbtgcbgqiqzwvvei.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_aMx_Bu3I6rAHFYZMfSjyXg_dGTuEdYi";
 // ═══════════════════════════════════════════════════════════════════
 //  OFFICIAL CONTACTS
 export const ARTIST_NAME = "МС Рири 💿";
