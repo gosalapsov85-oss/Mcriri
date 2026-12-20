@@ -50,7 +50,7 @@ export default function WorkEditor({ item, onClose, onSaved, onDeleted }: {
       };
       const { data: saved, error } = await client.from('portfolio').update(patch).eq('id', item.id).select().maybeSingle();
       if (error) throw error;
-      if (!saved) throw new Error('Нет прав на изменение этой работы.');
+      if (!saved) throw new Error('Сохранение недоступно. Напиши тому, кто настраивал сайт.');
       onSaved(saved as PortfolioItem);
       setMessage('Сохранено ✓');
       onClose();
@@ -68,7 +68,7 @@ export default function WorkEditor({ item, onClose, onSaved, onDeleted }: {
     setMessage('Удаляем…');
     const { error } = await supabase.from('portfolio').delete().eq('id', item.id);
     if (error) {
-      setMessage(`Не удалось удалить: ${error.message}`);
+      setMessage('Не удалось удалить. Напиши тому, кто настраивал сайт.');
       setBusy(false);
       return;
     }
