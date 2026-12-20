@@ -87,3 +87,28 @@ on conflict (user_id) do nothing;
 4. проверьте под своим аккаунтом `select public.site_is_owner();` — должно быть `true`.
 
 Скрипт повторяемый: создаёт `chat_private.admins`, `admin_users`, обе функции, владельца по почте, ограничивающие политики для работ, настроек, анкет и Storage, а также столбец `visual_content` для редактора главной. Если почта не совпала ни с одним аккаунтом, транзакция откатится и ничего не изменит.
+
+## Где хостить, чтобы открывалось из России
+
+Домен `vercel.app` в России часто недоступен без VPN. Есть два пути.
+
+**1. Свой домен на текущем Vercel (быстро и бесплатно).** Купите домен (например, `mcriri.ru` у reg.ru, timeweb или beget), в Vercel откройте Project → Settings → Domains, добавьте его и пропишите у регистратора выданные DNS-записи. Сайт остаётся тем же, но адрес перестаёт быть `*.vercel.app`. После смены домена обновите:
+
+- `AUTH_REDIRECT_URL` в `src/config/site-config.ts` или переменную `NEXT_PUBLIC_AUTH_REDIRECT_URL`;
+- Supabase Authentication → URL Configuration: Site URL и Redirect URLs;
+- ссылки в Telegram-профиле.
+
+**2. Российский сервер (если Vercel недоступен целиком).** Подойдёт любой VPS с Docker: Timeweb Cloud, Beget, REG.RU, Sprinthost. В репозитории уже есть `Dockerfile` и `next.config.mjs` с `output: 'standalone'`.
+
+```bash
+docker build -t mcriri .
+docker run -d --restart unless-stopped --name mcriri -p 3000:3000 \
+  -e NEXT_PUBLIC_SUPABASE_URL=... \
+  -e NEXT_PUBLIC_SUPABASE_ANON_KEY=... \
+  -e VAPID_PUBLIC_KEY=... -e VAPID_PRIVATE_KEY=... -e VAPID_SUBJECT=mailto:... \
+  mcriri
+```
+
+Дальше поставьте перед контейнером nginx с доменом и HTTPS (Let's Encrypt/Caddy). Push-уведомления продолжают работать: их отправляет серверный маршрут `/api/chat-push`, он внутри контейнера.
+
+Важно: `NEXT_PUBLIC_*` переменные встраиваются в сборку. Если Supabase-ключи задаются через окружение, а не прямо в `src/config/site-config.ts`, передавайте их и на этапе `docker build` (`--build-arg` или `.env`), иначе клиент останется без ключей.
