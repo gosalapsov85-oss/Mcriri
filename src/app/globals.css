@@ -156,3 +156,5 @@ main{position:relative}
 .piercing-result{margin-top:4px;border-top:1px solid #4b534b;padding-top:16px;align-items:center}
 .piercing-result strong{font-size:15px;letter-spacing:-.02em}
 .piercing-compact .piercing-disclaimer{margin:0;font-size:9px;line-height:1.6}
+/* Empty vinyl slots are plain black cards; the "+" is only a first-visit hint. */
+.vinyl-photo-empty{background:linear-gradient(145deg,#0d100e,#050706);border-color:#ffffff14}

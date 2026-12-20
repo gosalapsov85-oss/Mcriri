@@ -14,7 +14,7 @@ import Reviews from "@/components/Reviews";
 import ScrollReveal from "@/components/ScrollReveal";
 import { checkOwner } from "@/lib/owner";
 import { VisualProvider, InlineText, ThemeBackdrop, defaultVisual, normalizeVisual, groupNames, themes, type GroupId, type Theme, type VisualContent } from "@/components/VisualEditor";
-const filters = [["all","ВСЕ"],["bw","ЧБ + АКЦЕНТ"],["piercing","ПИРСИНГ"],["healed","ЗАЖИВШИЕ"]] as const;
+const filters = [["all","ВСЕ"],["bw","ЧБ + АКЦЕНТ"],["color","ЦВЕТНЫЕ"],["lettering","НАДПИСИ"],["piercing","ПИРСИНГ"],["healed","ЗАЖИВШИЕ"]] as const;
 const demo:PortfolioItem[] = [ {id:'1',image_url:'/hero-tattoo.png',title:'GRAPHIC / 01',category:'bw',featured:true}, {id:'2',image_url:'/hero-tattoo.png',title:'INK STUDY / 02',category:'sketch',featured:false}, {id:'3',image_url:'/hero-tattoo.png',title:'BODY ART / 03',category:'healed',featured:false} ];
 export default function Home(){
  const [editing,setEditing]=useState(false), [saving,setSaving]=useState(false), [editMessage,setEditMessage]=useState(''), [ownerWarning,setOwnerWarning]=useState(''); const [visual,setVisual]=useState<VisualContent>(defaultVisual), [savedVisual,setSavedVisual]=useState<VisualContent>(defaultVisual); const visualRef=useRef(visual); const dragging=useRef<{kind:'group'|'work';id:string}|null>(null); const [introImage,setIntroImage]=useState('/hero-tattoo.png'); const [filter,setFilter]=useState<string>('all'); const [openSketch,setOpenSketch]=useState<PortfolioItem | null>(null); const [items,setItems]=useState<PortfolioItem[]>([]); const [banner,setBanner]=useState(DEFAULT_BANNER); const [rpm,setRpm]=useState(DEFAULT_RPM); const [prices,setPrices]=useState(DEFAULT_PRICES); const [authed,setAuthed]=useState(false);

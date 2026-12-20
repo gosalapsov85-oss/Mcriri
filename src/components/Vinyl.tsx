@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { DEFAULT_RPM, RPM_MAX, RPM_MIN } from "@/config/site-config";
 
 const SLOT_COUNT = 8;
+const PLUS_SEEN_KEY = "mcriri:vinyl-plus-seen";
 function motionFor(index: number) {
   // Stable, varied speeds and directions, independent of the artwork currently in the slot.
   return { duration: 38 + (index * 19) % 51, reverse: index % 2 === 0, delay: -(index * 7) };
@@ -10,10 +11,21 @@ function motionFor(index: number) {
 export default function Vinyl({ rpm = DEFAULT_RPM, bottom = false, photos = [] }: { rpm?: number; bottom?: boolean; photos?: string[] }) {
   const safeRpm = Math.max(RPM_MIN, Math.min(RPM_MAX, Number.isFinite(rpm) ? rpm : DEFAULT_RPM));
   const [slots, setSlots] = useState<string[]>([]);
+  // The "+" hint is a one-time greeting: returning visitors only see a black card.
+  const [showPlus, setShowPlus] = useState(false);
   const anchors = useRef<(HTMLDivElement | null)[]>([]);
   const nextPhoto = useRef(SLOT_COUNT);
   // The parent can create a new array on any render; only reset when its contents change.
   const photoKey = JSON.stringify(photos);
+
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(PLUS_SEEN_KEY)) {
+        setShowPlus(true);
+        window.localStorage.setItem(PLUS_SEEN_KEY, "1");
+      }
+    } catch { /* storage can be blocked; the card simply stays black */ }
+  }, []);
 
   useEffect(() => {
     const list: string[] = JSON.parse(photoKey);
@@ -44,7 +56,7 @@ export default function Vinyl({ rpm = DEFAULT_RPM, bottom = false, photos = [] }
         const src = slots[i];
         return <div className="vinyl-photo-anchor" key={i} data-slot={i} ref={node => { anchors.current[i] = node; }} style={{ left: `${50 + 36 * Math.cos(angle)}%`, top: `${50 + 36 * Math.sin(angle)}%`, width: '14%' }}>
           <div className="vinyl-photo-spin" style={{ animationDuration: `${motion.duration}s`, animationDirection: motion.reverse ? "reverse" : "normal", animationDelay: `${motion.delay}s` }}>
-            <div className={`vinyl-photo-image ${src ? '' : 'vinyl-photo-empty'}`}>{src ? <img src={src} alt="Работа мастера на виниле" decoding="async" /> : <span aria-hidden="true">＋</span>}</div>
+            <div className={`vinyl-photo-image ${src ? '' : 'vinyl-photo-empty'}`}>{src ? <img src={src} alt="Работа мастера на виниле" decoding="async" /> : showPlus ? <span aria-hidden="true">＋</span> : null}</div>
           </div>
         </div>;
       })}
