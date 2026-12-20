@@ -1,4 +1,4 @@
-export type PortfolioCategory = "bw" | "sketch" | "piercing" | "healed";
+export type PortfolioCategory = "bw" | "color" | "lettering" | "sketch" | "piercing" | "healed";
 export interface PortfolioItem {
   id: string;
   image_url: string;
