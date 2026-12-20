@@ -189,3 +189,10 @@ main{position:relative}
 .admin-v2 .admin-tabs button.active b{background:#10ffa0;color:#07110c}
 .admin-v2 .admin-tabs button.active small{color:#10ffa0aa}
 @media(max-width:700px){.admin-v2 .admin-tabs{display:flex;overflow:auto;gap:6px;padding-bottom:8px}.admin-v2 .admin-tabs button{min-width:max-content;padding:9px 11px}.admin-v2 .admin-tabs button b{width:22px;height:22px}.admin-v2 .admin-tabs button small{display:none}}
+/* Plain-language help tab for the studio owner. */
+.help-list{display:grid;gap:14px;margin:18px 0 0;padding:0;list-style:none;counter-reset:help}
+.help-list li{counter-increment:help;position:relative;padding:14px 16px 14px 52px;border:1px solid #ffffff14;border-radius:12px;background:#0f1512}
+.help-list li:before{content:counter(help);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#10ffa01f;color:#10ffa0;font:900 11px/1 Manrope,sans-serif}
+.help-list strong{display:block;font-size:12px;letter-spacing:.02em}
+.help-list span{display:block;margin-top:5px;font-size:12px;line-height:1.7;color:#a7b3aa}
+.help-note{margin:18px 0 0;font-size:12px;line-height:1.7;color:#849087}
