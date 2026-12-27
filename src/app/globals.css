@@ -196,3 +196,6 @@ main{position:relative}
 .help-list strong{display:block;font-size:12px;letter-spacing:.02em}
 .help-list span{display:block;margin-top:5px;font-size:12px;line-height:1.7;color:#a7b3aa}
 .help-note{margin:18px 0 0;font-size:12px;line-height:1.7;color:#849087}
+
+/* Hidden field that only bots fill in. */
+.hp-field{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
