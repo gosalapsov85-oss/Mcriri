@@ -203,3 +203,6 @@ main{position:relative}
 .sketch-dialog-image{position:relative}
 .sketch-dialog-image img{object-fit:contain}
 .vinyl-photo-image{position:relative}
+/* Plain remote photos fill their frames without waiting for a server resize. */
+.portfolio-image>img,.sketch-card-image>img,.sketch-dialog-image>img,.vinyl-photo-image>img{position:absolute;inset:0;width:100%;height:100%}
+.sketch-dialog-image>img{object-fit:contain}

@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Photo from "@/components/Photo";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_RPM, RPM_MAX, RPM_MIN } from "@/config/site-config";
 
@@ -57,7 +57,7 @@ export default function Vinyl({ rpm = DEFAULT_RPM, bottom = false, photos = [] }
         const src = slots[i];
         return <div className="vinyl-photo-anchor" key={i} data-slot={i} ref={node => { anchors.current[i] = node; }} style={{ left: `${50 + 36 * Math.cos(angle)}%`, top: `${50 + 36 * Math.sin(angle)}%`, width: '14%' }}>
           <div className="vinyl-photo-spin" style={{ animationDuration: `${motion.duration}s`, animationDirection: motion.reverse ? "reverse" : "normal", animationDelay: `${motion.delay}s` }}>
-            <div className={`vinyl-photo-image ${src ? '' : 'vinyl-photo-empty'}`}>{src ? <Image src={src} alt="Работа мастера на виниле" fill sizes="14vw" /> : showPlus ? <span aria-hidden="true">＋</span> : null}</div>
+            <div className={`vinyl-photo-image ${src ? '' : 'vinyl-photo-empty'}`}>{src ? <Photo src={src} alt="Работа мастера на виниле" sizes="14vw"/> : showPlus ? <span aria-hidden="true">＋</span> : null}</div>
           </div>
         </div>;
       })}
