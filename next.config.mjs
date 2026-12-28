@@ -1,11 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Self-contained server build: needed for a plain Node/VPS deploy, harmless on Vercel.
-  output: 'standalone',
-  images: {
-    // Uploaded portfolio photos live in Supabase Storage; send them through the optimiser.
-    remotePatterns: [{ protocol: 'https', hostname: '**.supabase.co' }],
-    formats: ['image/avif', 'image/webp'],
+  // Standalone output is only for the Docker/VPS build; Vercel serves the normal build.
+  output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
+  experimental: {
+    // Ship styles inside the HTML so the page never waits for a separate CSS request.
+    inlineCss: true,
   },
 };
 export default nextConfig;
