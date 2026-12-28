@@ -1,0 +1,5 @@
+# Replace the domain if the address ever changes.
+mcriri.ru, www.mcriri.ru {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
