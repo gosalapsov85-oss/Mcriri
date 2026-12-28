@@ -10,6 +10,7 @@ import { AdminChat } from "@/components/Chat";
 import PushSettings from "@/components/PushSettings";
 import { checkOwner } from "@/lib/owner";
 import { fetchPortfolio } from "@/lib/portfolio";
+import { compressImage } from "@/lib/image";
 
 const tabs = ['Работы','Цены','Винил','Эскизы','Сообщения','Анкеты','Настройки','Помощь'] as const;
 type Tab = typeof tabs[number];
@@ -38,7 +39,7 @@ export default function Admin(){
  async function updateSetting(field:'prices'|'rpm'|'banner_text',value:Prices|number|string){if(!supabase)return;setMessage('Сохраняем…');const {data,error}=await supabase.from('site_settings').update({[field]:value}).eq('id',1).select('id').maybeSingle();setMessage(error?`Не удалось сохранить: ${error.message}`:!data?'Настройки не сохранены: запись с id = 1 не найдена или нет прав.':'Сохранено ✓')}
  async function uploadIntro(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault(); if(!supabase||introBusy)return;
-  const client=supabase, form=e.currentTarget, file=new FormData(form).get('intro_photo') as File;
+  const client=supabase, form=e.currentTarget, file=await compressImage(new FormData(form).get('intro_photo') as File);
   if(!file?.size||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){setIntroMessage('Выберите JPG, PNG, WEBP или GIF до 5 МБ.');return}
   setIntroBusy(true);setIntroMessage('Загружаем фотографию…');
   try{
@@ -58,10 +59,11 @@ export default function Admin(){
  async function upload(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();
   if(!supabase || busy)return;
-  const client=supabase, form=e.currentTarget, d=new FormData(form), file=d.get('image') as File;
-  if(!file?.size||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
-   setMessage('Выберите JPG, PNG, WEBP или GIF размером до 5 МБ.');return;
+  const client=supabase, form=e.currentTarget, d=new FormData(form), picked=d.get('image') as File;
+  if(!picked?.size||picked.size>15*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(picked.type)){
+   setMessage('Выберите JPG, PNG, WEBP или GIF размером до 15 МБ.');return;
   }
+  const file=await compressImage(picked);
   let stage: 'подготовка'|'загрузка фото'|'сохранение работы' = 'подготовка';
   setBusy(true);
   try {

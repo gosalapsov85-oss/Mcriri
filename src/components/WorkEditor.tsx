@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { compressImage } from "@/lib/image";
 import type { PortfolioCategory, PortfolioItem } from "@/lib/types";
 
 const categories: [PortfolioCategory, string][] = [
@@ -30,13 +31,14 @@ export default function WorkEditor({ item, onClose, onSaved, onDeleted }: {
     setMessage('Сохраняем…');
     try {
       let imageUrl = item.image_url;
-      const file = data.get('photo') as File | null;
-      if (file?.size) {
-        if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
-          throw new Error('Фото: JPG, PNG, WEBP или GIF до 5 МБ.');
+      const picked = data.get('photo') as File | null;
+      if (picked?.size) {
+        if (picked.size > 15 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(picked.type)) {
+          throw new Error('Фото: JPG, PNG, WEBP или GIF до 15 МБ.');
         }
+        const file = await compressImage(picked);
         const path = `${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await client.storage.from('portfolio').upload(path, file);
+        const { error } = await client.storage.from('portfolio').upload(path, file, { contentType: file.type });
         if (error) throw error;
         imageUrl = client.storage.from('portfolio').getPublicUrl(path).data.publicUrl;
       }
