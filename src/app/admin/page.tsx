@@ -28,7 +28,7 @@ async function withDeadline<T>(operation: PromiseLike<T>, milliseconds: number):
 }
 export default function Admin(){
  const [session,setSession]=useState(false), [checked,setChecked]=useState(false), [owner,setOwner]=useState<boolean|null>(null), [tab,setTab]=useState<Tab>('Работы');
- const [message,setMessage]=useState(''), [busy,setBusy]=useState(false), [introBusy,setIntroBusy]=useState(false), [introMessage,setIntroMessage]=useState(''), [introImage,setIntroImage]=useState('/hero-tattoo.png');
+ const [message,setMessage]=useState(''), [busy,setBusy]=useState(false), [introBusy,setIntroBusy]=useState(false), [introMessage,setIntroMessage]=useState(''), [introImage,setIntroImage]=useState('/hero-tattoo.webp');
  const [items,setItems]=useState<PortfolioItem[]>([]), [leads,setLeads]=useState<IntakeForm[]>([]);
  const [banner,setBanner]=useState(DEFAULT_BANNER), [rpm,setRpm]=useState(DEFAULT_RPM), [prices,setPrices]=useState<Prices>(DEFAULT_PRICES);
  async function load(){if(!supabase)return;const [p,l,s]=await Promise.all([fetchPortfolio(),supabase.from('intake_forms').select('*').order('created_at',{ascending:false}),supabase.from('site_settings').select('*').eq('id',1).single()]);if(p.data)setItems(p.data);if(l.data)setLeads(l.data);if(s.data){if(typeof s.data.intro_image_url==='string' && s.data.intro_image_url)setIntroImage(s.data.intro_image_url);if(typeof s.data.banner_text==='string')setBanner(s.data.banner_text);if(s.data.rpm != null && Number.isFinite(Number(s.data.rpm)))setRpm(Number(s.data.rpm));setPrices(normalizePrices(s.data.prices));}const error=p.error||l.error||s.error;if(error)setMessage(`Не удалось загрузить данные: ${error.message}`)}

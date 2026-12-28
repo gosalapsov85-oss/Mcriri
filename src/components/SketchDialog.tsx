@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { SITE_URL, TELEGRAM_BOOKING } from "@/config/site-config";
 import type { PortfolioItem } from "@/lib/types";
@@ -16,7 +17,7 @@ export default function SketchDialog({ item, demo = false, onClose }: { item: Po
   return <dialog ref={dialog} className="sketch-dialog" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }} aria-labelledby="sketch-dialog-title">
     <div className="sketch-dialog-layout">
       <button className="sketch-close" type="button" onClick={() => dialog.current?.close()} aria-label="Закрыть эскиз">×</button>
-      <div className="sketch-dialog-image"><img src={item.image_url} alt="Эскиз татуировки МС Рири" /></div>
+      <div className="sketch-dialog-image"><Image src={item.image_url} alt="Эскиз татуировки МС Рири" fill sizes="90vw" style={{objectFit:'contain'}}/></div>
       <div className="sketch-dialog-content">
         <p className="eyebrow green">FLASH / МС РИРИ 💿</p>
         <h2 id="sketch-dialog-title">ТВОЯ<br/><span className="outline">ИДЕЯ.</span></h2>
