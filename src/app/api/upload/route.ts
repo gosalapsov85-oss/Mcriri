@@ -24,11 +24,19 @@ export async function POST(request: Request) {
   const file = form.get("file");
   if (!(file instanceof File)) return Response.json({ error: "Файл не получен" }, { status: 400 });
 
-  const blob = await put(file.name || "photo.webp", file, {
-    access: "public",
-    contentType: file.type || "image/webp",
-    addRandomSuffix: true,
-  });
-
-  return Response.json({ url: blob.url });
+  try {
+    const blob = await put(file.name || "photo.webp", file, {
+      access: "public",
+      contentType: file.type || "image/webp",
+      addRandomSuffix: true,
+    });
+    return Response.json({ url: blob.url });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Неизвестная ошибка";
+    // A private store rejects public uploads; the message is shown in the admin panel.
+    return Response.json(
+      { error: `Файловое хранилище не приняло фото: ${detail}. Проверьте, что хранилище в Vercel создано с доступом Public.` },
+      { status: 400 },
+    );
+  }
 }

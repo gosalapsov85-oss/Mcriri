@@ -3,7 +3,10 @@ import { supabase } from "@/lib/supabase";
 // Photos live in Vercel Blob when it is configured: the files are then delivered by
 // the same CDN as the site, which is far more reliable from Russia than a direct
 // path to Supabase Storage. Supabase Storage stays as the fallback.
+export let lastUploadWarning = "";
+
 export async function uploadPhoto(file: File): Promise<string> {
+  lastUploadWarning = "";
   const client = supabase;
   const token = client ? (await client.auth.getSession()).data.session?.access_token : undefined;
 
@@ -19,6 +22,10 @@ export async function uploadPhoto(file: File): Promise<string> {
       if (response.ok) {
         const data = (await response.json()) as { url?: string };
         if (data?.url) return data.url;
+      } else if (response.status !== 501) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        // Keep the photo safe by falling back, but tell the owner what is wrong.
+        lastUploadWarning = data?.error || `Хранилище файлов ответило ошибкой ${response.status}`;
       }
     } catch {
       // Fall back to Supabase Storage below.
