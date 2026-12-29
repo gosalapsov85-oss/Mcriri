@@ -11,7 +11,7 @@ import PushSettings from "@/components/PushSettings";
 import { checkOwner } from "@/lib/owner";
 import { fetchPortfolio } from "@/lib/portfolio";
 import { compressImage } from "@/lib/image";
-import { uploadPhoto } from "@/lib/upload";
+import { FRIENDLY_UPLOAD_NOTE, lastUploadWarning, uploadPhoto } from "@/lib/upload";
 
 const tabs = ['Работы','Цены','Винил','Эскизы','Сообщения','Анкеты','Настройки','Помощь'] as const;
 type Tab = typeof tabs[number];
@@ -50,7 +50,7 @@ export default function Admin(){
    const {data,error}=await withDeadline(client.from('site_settings').update({intro_image_url:introUrl}).eq('id',1).select('id').maybeSingle(),45000);
    if(error)throw new Error(`Не удалось сохранить настройку: ${error.message}`);
    if(!data)throw new Error('Настройка не сохранена: запись id = 1 не найдена или нет прав.');
-   setIntroImage(introUrl);form.reset();setIntroMessage('Фотография сохранена ✓');
+   setIntroImage(introUrl);form.reset();setIntroMessage(lastUploadWarning ? `Фотография сохранена ✓ ${FRIENDLY_UPLOAD_NOTE}` : 'Фотография сохранена ✓');
   }catch(error){const detail=error instanceof Error?error.message:'Неизвестная ошибка';setIntroMessage(detail==='TIMEOUT'?'Сервер не ответил. Обновите страницу и проверьте фото перед повторной попыткой.':detail)}
   finally{setIntroBusy(false)}
  }
@@ -76,7 +76,7 @@ export default function Admin(){
    if(insertError)throw new Error(`Не удалось сохранить работу: ${insertError.message}. Проверьте, применена ли миграция 003_vinyl_piercing.sql.`);
    setItems(prev=>[item,...prev]);
    form.reset();
-   setMessage('Работа добавлена ✓');
+   setMessage(lastUploadWarning ? `Работа добавлена ✓ ${FRIENDLY_UPLOAD_NOTE}` : 'Работа добавлена ✓');
   } catch(error) {
    const detail=error instanceof Error ? error.message : 'Неизвестная ошибка';
    if(detail==='TIMEOUT'){
