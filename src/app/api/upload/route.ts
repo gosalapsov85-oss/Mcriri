@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const detail = error instanceof Error ? error.message : "Неизвестная ошибка";
     // A private store rejects public uploads; the message is shown in the admin panel.
     return Response.json(
-      { error: `Файловое хранилище не приняло фото: ${detail}. Проверьте, что хранилище в Vercel создано с доступом Public.` },
+      { error: `blob rejected upload: ${detail}` },
       { status: 400 },
     );
   }
