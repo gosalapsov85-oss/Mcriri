@@ -11,6 +11,7 @@ import PushSettings from "@/components/PushSettings";
 import { checkOwner } from "@/lib/owner";
 import { fetchPortfolio } from "@/lib/portfolio";
 import { compressImage } from "@/lib/image";
+import { uploadPhoto } from "@/lib/upload";
 
 const tabs = ['Работы','Цены','Винил','Эскизы','Сообщения','Анкеты','Настройки','Помощь'] as const;
 type Tab = typeof tabs[number];
@@ -44,16 +45,12 @@ export default function Admin(){
   if(!file?.size||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){setIntroMessage('Выберите JPG, PNG, WEBP или GIF до 5 МБ.');return}
   setIntroBusy(true);setIntroMessage('Загружаем фотографию…');
   try{
-   const extension=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'} as Record<string,string>)[file.type];
-   const path=`intro/${crypto.randomUUID()}.${extension}`;
-   const {error:uploadError}=await withDeadline(client.storage.from('portfolio').upload(path,file),45000);
-   if(uploadError)throw new Error(`Не удалось загрузить фото: ${uploadError.message}`);
-   const {data:publicUrl}=client.storage.from('portfolio').getPublicUrl(path);
+   const introUrl=await withDeadline(uploadPhoto(file),60000);
    setIntroMessage('Сохраняем фотографию…');
-   const {data,error}=await withDeadline(client.from('site_settings').update({intro_image_url:publicUrl.publicUrl}).eq('id',1).select('id').maybeSingle(),45000);
+   const {data,error}=await withDeadline(client.from('site_settings').update({intro_image_url:introUrl}).eq('id',1).select('id').maybeSingle(),45000);
    if(error)throw new Error(`Не удалось сохранить настройку: ${error.message}`);
    if(!data)throw new Error('Настройка не сохранена: запись id = 1 не найдена или нет прав.');
-   setIntroImage(publicUrl.publicUrl);form.reset();setIntroMessage('Фотография сохранена ✓');
+   setIntroImage(introUrl);form.reset();setIntroMessage('Фотография сохранена ✓');
   }catch(error){const detail=error instanceof Error?error.message:'Неизвестная ошибка';setIntroMessage(detail==='TIMEOUT'?'Сервер не ответил. Обновите страницу и проверьте фото перед повторной попыткой.':detail)}
   finally{setIntroBusy(false)}
  }
@@ -70,12 +67,9 @@ export default function Admin(){
   try {
    setMessage('Загружаем фото…');
    const id=crypto.randomUUID();
-   const path=`${id}/${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
    stage='загрузка фото';
-   const {error:uploadError}=await withDeadline(client.storage.from('portfolio').upload(path,file),45000);
-   if(uploadError)throw new Error(`Не удалось загрузить фото: ${uploadError.message}`);
-   const {data}=client.storage.from('portfolio').getPublicUrl(path);
-   const item:PortfolioItem={id,image_url:data.publicUrl,title:tab==='Эскизы'?'':String(d.get('title') || '').trim(),category:tab==='Эскизы'?'sketch':String(d.get('category')) as PortfolioItem['category'],featured:false,on_vinyl:d.get('on_vinyl')==='on',in_portfolio:d.get('in_portfolio')==='on'};
+   const photoUrl=await withDeadline(uploadPhoto(file),60000);
+   const item:PortfolioItem={id,image_url:photoUrl,title:tab==='Эскизы'?'':String(d.get('title') || '').trim(),category:tab==='Эскизы'?'sketch':String(d.get('category')) as PortfolioItem['category'],featured:false,on_vinyl:d.get('on_vinyl')==='on',in_portfolio:d.get('in_portfolio')==='on'};
    stage='сохранение работы';
    setMessage('Фото загружено. Сохраняем работу…');
    const {error:insertError}=await withDeadline(client.from('portfolio').insert(item),45000);
@@ -110,11 +104,8 @@ export default function Admin(){
       if(blob.size<300*1024){skipped+=1;continue}
       const original=new File([blob],'photo.jpg',{type:blob.type||'image/jpeg'});
       const small=await compressImage(original,1400,0.8);
-      const path=`${crypto.randomUUID()}/${small.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-      const uploadResult=await withDeadline(client.storage.from('portfolio').upload(path,small,{contentType:small.type}),60000);
-      if(uploadResult.error)throw new Error('upload');
-      const {data:publicUrl}=client.storage.from('portfolio').getPublicUrl(path);
-      const updateResult=await client.from('portfolio').update({image_url:publicUrl.publicUrl}).eq('id',item.id);
+      const newUrl=await withDeadline(uploadPhoto(small),60000);
+      const updateResult=await client.from('portfolio').update({image_url:newUrl}).eq('id',item.id);
       if(updateResult.error)throw new Error('update');
       done+=1;
     }catch{skipped+=1}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { compressImage } from "@/lib/image";
+import { uploadPhoto } from "@/lib/upload";
 import type { PortfolioCategory, PortfolioItem } from "@/lib/types";
 
 const categories: [PortfolioCategory, string][] = [
@@ -37,10 +38,7 @@ export default function WorkEditor({ item, onClose, onSaved, onDeleted }: {
           throw new Error('Фото: JPG, PNG, WEBP или GIF до 15 МБ.');
         }
         const file = await compressImage(picked);
-        const path = `${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await client.storage.from('portfolio').upload(path, file, { contentType: file.type });
-        if (error) throw error;
-        imageUrl = client.storage.from('portfolio').getPublicUrl(path).data.publicUrl;
+        imageUrl = await uploadPhoto(file);
       }
       const patch = {
         title: String(data.get('title') || '').trim(),
